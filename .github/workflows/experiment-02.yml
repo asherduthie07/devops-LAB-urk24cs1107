@@ -1,0 +1,43 @@
+name: Experiment 02 - Shopping CI
+on:
+  push:
+    branches: [experiment-02-ci]
+permissions:
+  contents: read
+jobs:
+  shopping-pipeline:
+    name: Test, build, and smoke-check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: student-work/Experiment-02/ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run checkout tests
+        env:
+          LAB_CATALOG: catalog-valid.json
+        run: python3 -m unittest -v test_shop
+      - name: Build versioned artifact
+        run: |
+          mkdir -p package
+          cp shop.py package/
+          python3 -m zipapp package -m shop:main -o shopping.pyz
+          sha256sum shopping.pyz
+      - name: Deploy in runner and smoke-test HTTP
+        run: |
+          python3 shopping.pyz catalog-valid.json "ci-$GITHUB_RUN_NUMBER" 8080 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 5 --retry-delay 1 --retry-connrefused --fail --silent --show-error http://127.0.0.1:8080/health
+          python3 - <<'PY'
+          import json, os
+          from urllib.request import urlopen
+          for endpoint, expected in (
+              ("health", {"status": "ok", "release": f"ci-{os.environ['GITHUB_RUN_NUMBER']}"}),
+              ("cart", {"item": "Notebook", "quantity": 2, "total_inr": 240}),
+          ):
+              with urlopen(f"http://127.0.0.1:8080/{endpoint}", timeout=10) as response:
+                  value = json.load(response)
+                  print(f"GET /{endpoint}: HTTP {response.status} {value}")
+                  assert response.status == 200 and value == expected
+          PY
