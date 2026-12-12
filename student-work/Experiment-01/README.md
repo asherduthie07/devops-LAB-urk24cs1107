@@ -22,3 +22,7 @@ Git operations were successfully performed.
 This content was added using a separate Git branch.
 Branch Name: feature-update
 Purpose: To demonstrate Git branching.
+
+To verify the integration after merging the pull request, switch to `main`,
+run `git pull --ff-only origin main`, and inspect the branch history with
+`git log --oneline --graph --all`.
