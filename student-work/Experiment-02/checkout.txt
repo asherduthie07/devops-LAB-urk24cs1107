@@ -1,1 +1,1 @@
-Checkout options: card
+Checkout options: card, pay on pickup
