@@ -4,8 +4,8 @@ Experiment Number: 01
 ## Aim
 To perform basic Git operations.
 ## Student Details
-Name:
-Register Number:
+Name: Asher Duthie
+Register Number: URK24CS1107
 ## Git Operations
 1. Git Configuration
 2. Repository Cloning
